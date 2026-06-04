@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Dashboard - CFMS</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <!-- App Header sticky navbar -->
+  <header class="app-header">
+    <a href="dashboard.html" class="brand">
+      <span class="brand-icon">🏛️</span> CFMS
+    </a>
+    
+    <nav class="nav-links">
+      <a href="dashboard.html" class="nav-link active">Assigned Tasks</a>
+    </nav>
+    
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <div class="user-badge">
+        <span style="font-size: 1.15rem;">👮</span>
+        <span id="user-display-name" style="font-weight: 500;">Staff Officer</span>
+        <span id="user-display-role" class="user-role staff">Staff</span>
+      </div>
+      <button onclick="logoutUser()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Workspace -->
+  <main class="dashboard-container">
+    
+    <div class="dashboard-header animate-fade">
+      <div>
+        <h1 class="dashboard-title">Assigned Investigations</h1>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Inspect citizen complaints, log field inspections, and record final resolutions.</p>
+      </div>
+    </div>
+
+    <!-- Active Tasks Table Panel -->
+    <div class="glass-panel section-card animate-fade" style="padding: 1.5rem; margin-top: 1.5rem;">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 10%;">ID</th>
+              <th style="width: 35%;">Complaint Title</th>
+              <th style="width: 20%;">Category</th>
+              <th style="width: 15%;">Status</th>
+              <th style="width: 12%;">Submitted Date</th>
+              <th style="width: 8%;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="staff-complaints-table">
+            <!-- Driven dynamically via complaints.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 Complaint & Feedback Management System. Secure Officer Session.
+  </footer>
+
+  <!-- Client-side Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/complaints.js"></script>
+  
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      checkRoutePermission();
+      loadComplaintsTable('staff-complaints-table', 'staff');
+    });
+  </script>
+</body>
+</html>

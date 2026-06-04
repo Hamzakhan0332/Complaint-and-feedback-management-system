@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citizen Registration - Complaint & Feedback Management System</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Central Glassmorphic Registration Card -->
+  <div class="glass-panel form-container" style="margin: 3rem auto;">
+    <div class="form-header">
+      <div class="brand" style="justify-content: center; margin-bottom: 1rem; font-size: 1.75rem;">
+        <span class="brand-icon">🏛️</span> CFMS
+      </div>
+      <h2 class="form-title" style="font-size: 1.75rem;">Create Account</h2>
+      <p class="form-subtitle">Register to submit complaints and track resolutions</p>
+    </div>
+    
+    <form id="register-form">
+      <div class="form-group">
+        <label for="name" class="form-label">Full Name</label>
+        <input type="text" id="name" class="form-input" placeholder="John Doe" required autocomplete="name">
+      </div>
+      
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input type="email" id="email" class="form-input" placeholder="john@example.com" required autocomplete="email">
+      </div>
+      
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" class="form-input" placeholder="••••••••" required autocomplete="new-password">
+        <div class="form-helper">Password must be at least 6 characters.</div>
+      </div>
+      
+      <!-- Role Selection for Seamless Dev Testing -->
+      <div class="form-group">
+        <label for="role" class="form-label">Sign Up Role</label>
+        <select id="role" class="form-input form-select" required>
+          <option value="citizen" selected>Citizen (Submit & Track)</option>
+          <option value="staff">Staff (Resolution Officer)</option>
+          <option value="admin">Admin (System Manager)</option>
+        </select>
+        <div class="form-helper">Citizens can submit/track. Staff resolve tickets. Admins assign and manage users.</div>
+      </div>
+      
+      <div class="form-footer">
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          Register Account <span>➔</span>
+        </button>
+        
+        <p class="form-link" style="font-size: 0.85rem; color: var(--text-secondary);">
+          Already have an account? 
+          <a href="index.html" class="form-link" style="font-weight: 600;">Sign In</a>
+        </p>
+      </div>
+    </form>
+  </div>
+
+  <div class="app-footer" style="border: none;">
+    &copy; 2026 Complaint & Feedback Management System. Secure Citizen Portal.
+  </div>
+
+  <!-- Client-side Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  
+  <script>
+    document.getElementById('register-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+      
+      if (password.length < 6) {
+        showToast('Validation Error', 'Password is too short. Min 6 chars required.', 'warning');
+        return;
+      }
+      
+      registerUser(name, email, password, role);
+    });
+  </script>
+</body>
+</html>

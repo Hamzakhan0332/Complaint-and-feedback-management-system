@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Ticket - CFMS</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+</head>
+<body>
+
+  <!-- Sticky Header Navigation -->
+  <header class="app-header">
+    <a href="dashboard.html" class="brand">
+      <span class="brand-icon">🏛️</span> CFMS
+    </a>
+    
+    <nav class="nav-links">
+      <a href="dashboard.html" class="nav-link active">My Complaints</a>
+      <a href="submit.html" class="nav-link">Submit New</a>
+    </nav>
+    
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <div class="user-badge">
+        <span style="font-size: 1.15rem;">👤</span>
+        <span id="user-display-name" style="font-weight: 500;">Citizen User</span>
+        <span id="user-display-role" class="user-role citizen">Citizen</span>
+      </div>
+      <button onclick="logoutUser()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Track Ticket Page Workspace -->
+  <main class="dashboard-container">
+    
+    <div style="margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between;" class="animate-fade">
+      <div>
+        <h1 class="dashboard-title">Track Complaint Status</h1>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Examine ticket progress logs, download attachments, and post remarks.</p>
+      </div>
+      <a href="dashboard.html" class="btn btn-secondary">
+        ← Back to Complaints
+      </a>
+    </div>
+
+    <!-- Dual Split Workspace -->
+    <div class="dashboard-split animate-fade">
+      
+      <!-- Left Column: Details Box -->
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Primary Ticket Details Card -->
+        <div class="glass-panel section-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <span id="ticket-id" style="font-weight: 700; color: var(--primary); font-size: 1.25rem;">#00000</span>
+            <span id="ticket-status" class="status-badge">loading status...</span>
+          </div>
+          
+          <h2 id="ticket-title" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">loading title...</h2>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+            Category: <strong id="ticket-category" style="color: var(--text-secondary);">loading...</strong> &bull; Filed on <span id="ticket-date">loading date...</span>
+          </div>
+          
+          <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-secondary);">Detailed Description</h3>
+          <p id="ticket-description" style="color: var(--text-primary); font-size: 0.95rem; white-space: pre-wrap; line-height: 1.6; margin-bottom: 1.5rem;">
+            loading description...
+          </p>
+          
+          <!-- Assigned Responder Details -->
+          <div style="padding-top: 1.5rem; border-top: 1px solid var(--border-glass); display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 42px; height: 42px; border-radius: 50%; background: rgba(59,130,246,0.1); border: 1px solid var(--border-glass); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+              👮
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase;">Assigned Officer</div>
+              <div id="ticket-assignee-name" style="font-weight: 600; font-size: 0.95rem;">Pending Assignment</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Attached Evidence Card -->
+        <div class="glass-panel section-card">
+          <h3 class="section-title">Evidence & Documents</h3>
+          <div id="ticket-attachment-box">
+            <!-- Driven via complaints.js -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Status Log & Comments Box -->
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Live Audit Timeline -->
+        <div class="glass-panel section-card">
+          <h3 class="section-title">Resolution Timeline</h3>
+          <div class="timeline" id="status-timeline">
+            <!-- Driven dynamically -->
+          </div>
+        </div>
+        
+        <!-- Threaded Conversations Card -->
+        <div class="glass-panel section-card" style="display: flex; flex-direction: column; max-height: 550px;">
+          <h3 class="section-title">Clarifications & Discussion</h3>
+          
+          <!-- Scrollable messages container -->
+          <div id="comments-thread" style="flex-grow: 1; overflow-y: auto; padding-right: 0.5rem; margin-bottom: 1rem;">
+            <!-- Driven dynamically -->
+          </div>
+          
+          <!-- Post comment form -->
+          <form id="comment-form" style="margin-top: auto; border-top: 1px solid var(--border-glass); padding-top: 1rem; display: flex; gap: 0.75rem; align-items: center;">
+            <input type="text" id="comment-msg-input" class="form-input" placeholder="Type clarification message..." required autocomplete="off">
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.25rem;">
+              Post
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 Complaint & Feedback Management System. Secure Citizen Session.
+  </footer>
+
+  <!-- Client-side Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/complaints.js"></script>
+  
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      checkRoutePermission();
+      
+      // Parse complaint ID from URL queries
+      const params = new URLSearchParams(window.location.search);
+      const ticketId = params.get('id');
+      
+      if (!ticketId) {
+        showToast('Direct Access Prohibited', 'Missing Ticket Context ID.', 'danger');
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
+        return;
+      }
+      
+      // Load details
+      loadComplaintDetails(ticketId, 'citizen');
+      
+      // Bind comment posting submission
+      document.getElementById('comment-form').addEventListener('submit', function(event) {
+        submitComment(event, ticketId, 'comment-msg-input');
+      });
+    });
+  </script>
+</body>
+</html>

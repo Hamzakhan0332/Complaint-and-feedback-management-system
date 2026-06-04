@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users - CFMS</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+</head>
+<body>
+
+  <!-- Sticky Admin Header Navigation -->
+  <header class="app-header">
+    <a href="dashboard.html" class="brand">
+      <span class="brand-icon">🏛️</span> CFMS <span style="font-size: 0.75rem; vertical-align: middle; opacity: 0.6; padding-left: 4px;">ADMIN</span>
+    </a>
+    
+    <nav class="nav-links">
+      <a href="dashboard.html" class="nav-link">Analytics</a>
+      <a href="complaints.html" class="nav-link">Manage Tickets</a>
+      <a href="users.html" class="nav-link active">Users</a>
+      <a href="categories.html" class="nav-link">Categories</a>
+    </nav>
+    
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <div class="user-badge">
+        <span style="font-size: 1.15rem;">👑</span>
+        <span id="user-display-name" style="font-weight: 500;">Admin Manager</span>
+        <span id="user-display-role" class="user-role admin">Admin</span>
+      </div>
+      <button onclick="logoutUser()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Users Page Workspace -->
+  <main class="dashboard-container">
+    
+    <div class="dashboard-header animate-fade">
+      <div>
+        <h1 class="dashboard-title">System Users Management</h1>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Control account statuses, manage security authorization limits, and edit roles.</p>
+      </div>
+    </div>
+
+    <!-- Active Users Table Section -->
+    <div class="glass-panel section-card animate-fade" style="padding: 1.5rem; margin-top: 1.5rem;">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 8%;">ID</th>
+              <th style="width: 25%;">User Name</th>
+              <th style="width: 25%;">Email Address</th>
+              <th style="width: 15%;">System Role</th>
+              <th style="width: 12%;">Account Status</th>
+              <th style="width: 15%;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-list-table">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 Complaint & Feedback Management System. Secure Admin Session.
+  </footer>
+
+  <!-- Client-side Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      checkRoutePermission();
+      loadUsers();
+    });
+
+    /**
+     * Queries and renders all registered users in the database.
+     */
+    async function loadUsers() {
+      const tbody = document.getElementById('users-list-table');
+      if (!tbody) return;
+      
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Fetching profiles...</td></tr>';
+      
+      try {
+        const users = await apiFetch('/api/admin/users');
+        tbody.innerHTML = '';
+        
+        users.forEach(profile => {
+          const tr = document.createElement('tr');
+          
+          const idCol = `<td>#${profile.id}</td>`;
+          const nameCol = `<td style="font-weight: 500;">${profile.name}</td>`;
+          const emailCol = `<td>${profile.email}</td>`;
+          
+          const roleCol = `
+            <td>
+              <span class="user-role ${profile.role}">${profile.role.toUpperCase()}</span>
+            </td>`;
+          
+          // Render Account Toggle Actions
+          const activeText = profile.is_active ? 'ACTIVE' : 'DEACTIVATED';
+          const activeClass = profile.is_active ? 'color: var(--secondary); font-weight: 600;' : 'color: var(--danger); font-weight: 600;';
+          const statusCol = `
+            <td>
+              <span style="${activeClass}">${activeText}</span>
+            </td>`;
+            
+          // Control buttons (Admin cannot edit themselves to prevent lockouts)
+          const selfUser = JSON.parse(localStorage.getItem('complaint_user'));
+          let actionsCol = '';
+          
+          if (profile.id === selfUser.id) {
+            actionsCol = `<td><span style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">Self Account (Protected)</span></td>`;
+          } else {
+            actionsCol = `
+              <td>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <!-- Role Select Dropdown -->
+                  <select onchange="changeUserRole(${profile.id}, this.value)" class="form-input form-select" style="padding: 0.25rem 2rem 0.25rem 0.5rem; font-size: 0.8rem; width: auto; min-width: 100px; margin-bottom: 0;">
+                    <option value="citizen" ${profile.role === 'citizen' ? 'selected' : ''}>Citizen</option>
+                    <option value="staff" ${profile.role === 'staff' ? 'selected' : ''}>Staff</option>
+                    <option value="admin" ${profile.role === 'admin' ? 'selected' : ''}>Admin</option>
+                  </select>
+                  
+                  <!-- Status Toggle Button -->
+                  <button onclick="toggleUserStatus(${profile.id}, ${profile.is_active})" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; ${profile.is_active ? 'color: var(--danger); border-color: rgba(239,68,68,0.25);' : 'color: var(--secondary); border-color: rgba(16,185,129,0.25);'}">
+                    ${profile.is_active ? 'Deactivate' : 'Activate'}
+                  </button>
+                </div>
+              </td>`;
+          }
+          
+          tr.innerHTML = `${idCol}${nameCol}${emailCol}${roleCol}${statusCol}${actionsCol}`;
+          tbody.appendChild(tr);
+        });
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger);">Failed to load users: ${error.message}</td></tr>`;
+      }
+    }
+
+    /**
+     * Toggles is_active field in user table.
+     */
+    async function toggleUserStatus(userId, currentStatus) {
+      try {
+        await apiFetch(`/api/admin/users/${userId}/status`, {
+          method: 'PUT',
+          body: { is_active: !currentStatus }
+        });
+        
+        showToast('Status Updated', `User account status has been changed successfully.`, 'success');
+        loadUsers();
+      } catch (error) {
+        showToast('Deactivation Failed', error.message, 'danger');
+      }
+    }
+
+    /**
+     * Updates user role in database.
+     */
+    async function changeUserRole(userId, newRole) {
+      try {
+        await apiFetch(`/api/admin/users/${userId}/role`, {
+          method: 'PUT',
+          body: { role: newRole }
+        });
+        
+        showToast('Role Updated', `User promoted to ${newRole.toUpperCase()} successfully.`, 'success');
+        loadUsers();
+      } catch (error) {
+        showToast('Promotion Failed', error.message, 'danger');
+      }
+    }
+  </script>
+</body>
+</html>

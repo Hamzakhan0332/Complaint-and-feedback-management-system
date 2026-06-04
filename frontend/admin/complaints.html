@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tickets - CFMS</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <style>
+    /* Premium Modal Drawer System */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-box {
+      max-width: 480px;
+      width: 100%;
+      padding: 2.25rem;
+      border-radius: var(--radius-lg);
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-backdrop.show .modal-box {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Admin Header Navigation -->
+  <header class="app-header">
+    <a href="dashboard.html" class="brand">
+      <span class="brand-icon">🏛️</span> CFMS <span style="font-size: 0.75rem; vertical-align: middle; opacity: 0.6; padding-left: 4px;">ADMIN</span>
+    </a>
+    
+    <nav class="nav-links">
+      <a href="dashboard.html" class="nav-link">Analytics</a>
+      <a href="complaints.html" class="nav-link active">Manage Tickets</a>
+      <a href="users.html" class="nav-link">Users</a>
+      <a href="categories.html" class="nav-link">Categories</a>
+    </nav>
+    
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <div class="user-badge">
+        <span style="font-size: 1.15rem;">👑</span>
+        <span id="user-display-name" style="font-weight: 500;">Admin Manager</span>
+        <span id="user-display-role" class="user-role admin">Admin</span>
+      </div>
+      <button onclick="logoutUser()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Tickets Main Command Workspace -->
+  <main class="dashboard-container">
+    
+    <div class="dashboard-header animate-fade">
+      <div>
+        <h1 class="dashboard-title">System-wide Complaints Registry</h1>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Monitor all submissions, delete erroneous tickets, and assign staff responders.</p>
+      </div>
+    </div>
+
+    <!-- Master Complaints Datatable Panel -->
+    <div class="glass-panel section-card animate-fade" style="padding: 1.5rem; margin-top: 1.5rem;">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 10%;">ID</th>
+              <th style="width: 32%;">Complaint Title</th>
+              <th style="width: 18%;">Category</th>
+              <th style="width: 15%;">Status</th>
+              <th style="width: 12%;">Filed Date</th>
+              <th style="width: 13%;">Assign & Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-complaints-table">
+            <!-- Driven dynamically via complaints.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Staff Assignment Drawer Overlay -->
+  <div id="assignment-modal" class="modal-backdrop">
+    <div class="glass-panel modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 700;">Assign Staff Responder</h3>
+        <button onclick="closeAssignmentModal()" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.25rem;">✕</button>
+      </div>
+      
+      <div style="margin-bottom: 1.5rem;">
+        <span id="modal-ticket-id" style="font-weight: 600; color: var(--primary); font-size: 0.9rem;">TICKET #00000</span>
+        <h4 id="modal-ticket-title" style="font-size: 1.05rem; font-weight: 600; margin-top: 4px; line-height: 1.4;">loading title...</h4>
+      </div>
+      
+      <form id="assign-staff-form">
+        <div class="form-group">
+          <label for="staff-select" class="form-label">Select Active Responder *</label>
+          <select id="staff-select" class="form-input form-select" required>
+            <option value="" disabled selected>Loading active staff members...</option>
+          </select>
+          <div class="form-helper">Only active users registered as 'Staff' are listed here.</div>
+        </div>
+        
+        <div class="form-footer" style="flex-direction: row; gap: 0.75rem; justify-content: flex-end;">
+          <button type="button" onclick="closeAssignmentModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Assign Officer ➔</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    &copy; 2026 Complaint & Feedback Management System. Secure Admin Session.
+  </footer>
+
+  <!-- Client-side Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/complaints.js"></script>
+  
+  <script>
+    let activeAssignmentTicketId = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkRoutePermission();
+      loadComplaintsTable('admin-complaints-table', 'admin');
+      
+      // Bind modal assignment form
+      document.getElementById('assign-staff-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const staffId = document.getElementById('staff-select').value;
+        if (!staffId || !activeAssignmentTicketId) return;
+        
+        assignStaffMember(activeAssignmentTicketId, staffId);
+      });
+    });
+
+    /**
+     * Shows modal drawer, queries active staff, and binds context.
+     */
+    async function openAssignmentModal(ticketId, ticketTitle) {
+      activeAssignmentTicketId = ticketId;
+      document.getElementById('modal-ticket-id').textContent = `TICKET #${ticketId}`;
+      document.getElementById('modal-ticket-title').textContent = ticketTitle;
+      
+      const modal = document.getElementById('assignment-modal');
+      const select = document.getElementById('staff-select');
+      
+      select.innerHTML = '<option value="" disabled selected>Loading staff users...</option>';
+      modal.classList.add('show');
+      
+      try {
+        const users = await apiFetch('/api/admin/users');
+        const staffOnly = users.filter(u => u.role === 'staff' && u.is_active);
+        
+        if (staffOnly.length === 0) {
+          select.innerHTML = '<option value="" disabled selected>No active staff members registered.</option>';
+          return;
+        }
+        
+        select.innerHTML = '<option value="" disabled selected>Select Staff Officer</option>';
+        staffOnly.forEach(staff => {
+          const option = document.createElement('option');
+          option.value = staff.id;
+          option.textContent = `${staff.name} (${staff.email})`;
+          select.appendChild(option);
+        });
+      } catch (error) {
+        select.innerHTML = '<option value="" disabled selected>Failed to load staff list.</option>';
+        showToast('Error Loading Staff', error.message, 'danger');
+      }
+    }
+
+    /**
+     * Closes the drawer.
+     */
+    function closeAssignmentModal() {
+      const modal = document.getElementById('assignment-modal');
+      modal.classList.remove('show');
+      activeAssignmentTicketId = null;
+      document.getElementById('assign-staff-form').reset();
+    }
+  </script>
+</body>
+</html>

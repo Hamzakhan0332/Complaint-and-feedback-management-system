@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Complaint - CFMS</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/forms.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <!-- Sticky Header Navigation -->
+  <header class="app-header">
+    <a href="dashboard.html" class="brand">
+      <span class="brand-icon">🏛️</span> CFMS
+    </a>
+    
+    <nav class="nav-links">
+      <a href="dashboard.html" class="nav-link">My Complaints</a>
+      <a href="submit.html" class="nav-link active">Submit New</a>
+    </nav>
+    
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <div class="user-badge">
+        <span style="font-size: 1.15rem;">👤</span>
+        <span id="user-display-name" style="font-weight: 500;">Citizen User</span>
+        <span id="user-display-role" class="user-role citizen">Citizen</span>
+      </div>
+      <button onclick="logoutUser()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Submit Form Page Workspace -->
+  <main class="dashboard-container">
+    
+    <div style="margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between;" class="animate-fade">
+      <div>
+        <h1 class="dashboard-title">Submit New Complaint</h1>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Submit detailed feedback to let corresponding staff members initiate resolution steps.</p>
+      </div>
+      <a href="dashboard.html" class="btn btn-secondary">
+        ← Back to Dashboard
+      </a>
+    </div>
+
+    <!-- Glassmorphic Form Card -->
+    <div class="glass-panel form-container animate-fade" style="margin: 0 auto; max-width: 650px; padding: 3rem;">
+      <form id="submit-complaint-form" enctype="multipart/form-data">
+        
+        <!-- Category Dropdown (populates dynamically) -->
+        <div class="form-group">
+          <label for="category_id" class="form-label">Select Category *</label>
+          <select id="category_id" name="category_id" class="form-input form-select" required>
+            <option value="" disabled selected>Loading categories list...</option>
+          </select>
+        </div>
+
+        <!-- Title -->
+        <div class="form-group">
+          <label for="title" class="form-label">Brief Title *</label>
+          <input type="text" id="title" name="title" class="form-input" placeholder="e.g. Broken water mains near Main Boulevard Gate 4" required maxlength="200">
+          <div class="form-helper">Maximum 200 characters. Keep it concise.</div>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="description" class="form-label">Detailed Description *</label>
+          <textarea id="description" name="description" class="form-input form-textarea" placeholder="Please describe the issue in detail. Mention specific landmarks, times, and severe consequences..." required></textarea>
+        </div>
+
+        <!-- Document / Evidence Attachment -->
+        <div class="form-group">
+          <label class="form-label">Evidence / File Attachment (Optional)</label>
+          <div class="file-upload-wrapper">
+            <input type="file" id="file" name="file" class="file-upload-input" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx">
+            <div class="file-upload-trigger">
+              <span class="file-upload-icon">📁</span>
+              <span style="font-weight: 500; font-size: 0.95rem;">Drag & Drop or Click to Upload File</span>
+              <span style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Supports PNG, JPEG, PDF, DOCX (Max 5MB)</span>
+              <span id="file-name-display" class="file-selected-name">No file selected</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-footer">
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">
+            Submit Complaint Ticket <span>➔</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 Complaint & Feedback Management System. Secure Citizen Session.
+  </footer>
+
+  <!-- Client-side Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/complaints.js"></script>
+  
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      checkRoutePermission();
+      loadCategories('category_id');
+      
+      // Update custom file upload text when a file is selected
+      const fileInput = document.getElementById('file');
+      const fileNameDisplay = document.getElementById('file-name-display');
+      
+      fileInput.addEventListener('change', function() {
+        if (fileInput.files.length > 0) {
+          fileNameDisplay.textContent = `Selected File: ${fileInput.files[0].name}`;
+          fileNameDisplay.style.display = 'block';
+        } else {
+          fileNameDisplay.textContent = '';
+          fileNameDisplay.style.display = 'none';
+        }
+      });
+      
+      // Bind submission routine
+      document.getElementById('submit-complaint-form').addEventListener('submit', submitComplaint);
+    });
+  </script>
+</body>
+</html>

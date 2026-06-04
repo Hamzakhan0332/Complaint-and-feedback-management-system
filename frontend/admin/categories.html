@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Categories - CFMS</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+</head>
+<body>
+
+  <!-- Sticky Admin Header Navigation -->
+  <header class="app-header">
+    <a href="dashboard.html" class="brand">
+      <span class="brand-icon">🏛️</span> CFMS <span style="font-size: 0.75rem; vertical-align: middle; opacity: 0.6; padding-left: 4px;">ADMIN</span>
+    </a>
+    
+    <nav class="nav-links">
+      <a href="dashboard.html" class="nav-link">Analytics</a>
+      <a href="complaints.html" class="nav-link">Manage Tickets</a>
+      <a href="users.html" class="nav-link">Users</a>
+      <a href="categories.html" class="nav-link active">Categories</a>
+    </nav>
+    
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <div class="user-badge">
+        <span style="font-size: 1.15rem;">👑</span>
+        <span id="user-display-name" style="font-weight: 500;">Admin Manager</span>
+        <span id="user-display-role" class="user-role admin">Admin</span>
+      </div>
+      <button onclick="logoutUser()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Categories Main Workspace Grid Split -->
+  <main class="dashboard-container">
+    
+    <div class="dashboard-header animate-fade">
+      <div>
+        <h1 class="dashboard-title">Manage Classification Categories</h1>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Organize system divisions, add classifications, and monitor category load stats.</p>
+      </div>
+    </div>
+
+    <!-- Dual split grid: left table of categories, right submit form -->
+    <div class="dashboard-split animate-fade">
+      
+      <!-- Left side: Category Listing -->
+      <div class="glass-panel section-card">
+        <h3 class="section-title">Current Classifications</h3>
+        
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 10%;">ID</th>
+                <th style="width: 30%;">Category Name</th>
+                <th style="width: 45%;">Description</th>
+                <th style="width: 15%;">Created</th>
+              </tr>
+            </thead>
+            <tbody id="categories-list-table">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Right side: Add New Category form -->
+      <div class="glass-panel section-card">
+        <h3 class="section-title">Create New Category</h3>
+        
+        <form id="add-category-form">
+          <div class="form-group">
+            <label for="cat-name" class="form-label">Category Title *</label>
+            <input type="text" id="cat-name" class="form-input" placeholder="e.g. Electrical Power Grid" required maxlength="100">
+          </div>
+          
+          <div class="form-group">
+            <label for="cat-description" class="form-label">Detailed Description</label>
+            <textarea id="cat-description" class="form-input form-textarea" placeholder="Provide description on what complaints belong to this category..." style="min-height: 100px;"></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.75rem;">
+            Create Category State ➔
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 Complaint & Feedback Management System. Secure Admin Session.
+  </footer>
+
+  <!-- Client-side Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      checkRoutePermission();
+      loadCategoriesList();
+      
+      // Bind form submission
+      document.getElementById('add-category-form').addEventListener('submit', createNewCategory);
+    });
+
+    /**
+     * Loads the master category list and renders it inside a data table.
+     */
+    async function loadCategoriesList() {
+      const tbody = document.getElementById('categories-list-table');
+      if (!tbody) return;
+      
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Fetching classifications...</td></tr>';
+      
+      try {
+        const categories = await apiFetch('/api/admin/categories');
+        tbody.innerHTML = '';
+        
+        categories.forEach(cat => {
+          const tr = document.createElement('tr');
+          
+          const idCol = `<td>#${cat.id}</td>`;
+          const nameCol = `<td style="font-weight: 500; color: #ffffff;">${cat.name}</td>`;
+          const descCol = `<td style="font-size: 0.85rem; color: var(--text-secondary); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${cat.description || 'No description provided.'}</td>`;
+          const dateCol = `<td style="font-size: 0.8rem; color: var(--text-muted);">${new Date(cat.created_at).toLocaleDateString()}</td>`;
+          
+          tr.innerHTML = `${idCol}${nameCol}${descCol}${dateCol}`;
+          tbody.appendChild(tr);
+        });
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--danger);">Failed to load: ${error.message}</td></tr>`;
+      }
+    }
+
+    /**
+     * Submits a POST request to add a new category to the database.
+     */
+    async function createNewCategory(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('cat-name').value.trim();
+      const description = document.getElementById('cat-description').value.trim();
+      
+      if (!name) return;
+      
+      try {
+        await apiFetch('/api/admin/categories', {
+          method: 'POST',
+          body: { name, description }
+        });
+        
+        showToast('Category Created', `"${name}" has been registered successfully.`, 'success');
+        document.getElementById('add-category-form').reset();
+        loadCategoriesList();
+      } catch (error) {
+        showToast('Creation Failed', error.message, 'danger');
+      }
+    }
+  </script>
+</body>
+</html>

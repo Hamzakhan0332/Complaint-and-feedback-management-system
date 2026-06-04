@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inspect & Resolve - CFMS</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/forms.css">
+</head>
+<body>
+
+  <!-- Sticky Header Navigation -->
+  <header class="app-header">
+    <a href="dashboard.html" class="brand">
+      <span class="brand-icon">🏛️</span> CFMS
+    </a>
+    
+    <nav class="nav-links">
+      <a href="dashboard.html" class="nav-link active">Assigned Tasks</a>
+    </nav>
+    
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <div class="user-badge">
+        <span style="font-size: 1.15rem;">👮</span>
+        <span id="user-display-name" style="font-weight: 500;">Staff Officer</span>
+        <span id="user-display-role" class="user-role staff">Staff</span>
+      </div>
+      <button onclick="logoutUser()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Resolve Page Workspace -->
+  <main class="dashboard-container">
+    
+    <div style="margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between;" class="animate-fade">
+      <div>
+        <h1 class="dashboard-title">Inspect & Resolve Complaint</h1>
+        <p style="color: var(--text-secondary); margin-top: 4px;">Update ticket state logs, examine evidence, and communicate with the filer.</p>
+      </div>
+      <a href="dashboard.html" class="btn btn-secondary">
+        ← Back to Assigned Tasks
+      </a>
+    </div>
+
+    <!-- Dual Column Split Layout -->
+    <div class="dashboard-split animate-fade">
+      
+      <!-- Left Column: Details Box -->
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Ticket Information Card -->
+        <div class="glass-panel section-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <span id="ticket-id" style="font-weight: 700; color: var(--primary); font-size: 1.25rem;">#00000</span>
+            <span id="ticket-status" class="status-badge">loading status...</span>
+          </div>
+          
+          <h2 id="ticket-title" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">loading title...</h2>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+            Category: <strong id="ticket-category" style="color: var(--text-secondary);">loading...</strong> &bull; Filed on <span id="ticket-date">loading date...</span>
+          </div>
+          
+          <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-secondary);">Detailed Description</h3>
+          <p id="ticket-description" style="color: var(--text-primary); font-size: 0.95rem; white-space: pre-wrap; line-height: 1.6; margin-bottom: 1.5rem;">
+            loading description...
+          </p>
+        </div>
+        
+        <!-- Attached Evidence Card -->
+        <div class="glass-panel section-card">
+          <h3 class="section-title">Filer Documents & Evidence</h3>
+          <div id="ticket-attachment-box">
+            <!-- Driven via complaints.js -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Actions and Communications -->
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Action Card: Update Status -->
+        <div class="glass-panel section-card">
+          <h3 class="section-title">Log Resolution Updates</h3>
+          
+          <form id="resolution-status-form">
+            <div class="form-group">
+              <label for="status-select" class="form-label">Set Lifecycle Stage *</label>
+              <select id="status-select" class="form-input form-select" required>
+                <option value="" disabled selected>Select Action State</option>
+                <option value="under_review">Under Review (Inspect)</option>
+                <option value="in_progress">In Progress (Dispatching team)</option>
+                <option value="resolved">Resolved (Close ticket)</option>
+                <option value="rejected">Rejected (Not actionable)</option>
+              </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+              Update Ticket State ➔
+            </button>
+          </form>
+        </div>
+        
+        <!-- Timeline Log Card -->
+        <div class="glass-panel section-card">
+          <h3 class="section-title">Resolution History Trail</h3>
+          <div class="timeline" id="status-timeline">
+            <!-- Driven dynamically -->
+          </div>
+        </div>
+        
+        <!-- Remark Dialog Box -->
+        <div class="glass-panel section-card" style="display: flex; flex-direction: column; max-height: 480px;">
+          <h3 class="section-title">Post remarks to Filer</h3>
+          
+          <div id="comments-thread" style="flex-grow: 1; overflow-y: auto; padding-right: 0.5rem; margin-bottom: 1rem;">
+            <!-- Driven dynamically -->
+          </div>
+          
+          <form id="comment-form" style="margin-top: auto; border-top: 1px solid var(--border-glass); padding-top: 1rem; display: flex; gap: 0.75rem; align-items: center;">
+            <input type="text" id="comment-msg-input" class="form-input" placeholder="Type response remarks..." required autocomplete="off">
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.25rem;">
+              Send
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 Complaint & Feedback Management System. Secure Officer Session.
+  </footer>
+
+  <!-- Client-side Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/complaints.js"></script>
+  
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      checkRoutePermission();
+      
+      const params = new URLSearchParams(window.location.search);
+      const ticketId = params.get('id');
+      
+      if (!ticketId) {
+        showToast('Direct Access Prohibited', 'Missing Ticket Context ID.', 'danger');
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
+        return;
+      }
+      
+      // Load details
+      loadComplaintDetails(ticketId, 'staff');
+      
+      // Bind status update submission
+      document.getElementById('resolution-status-form').addEventListener('submit', function(event) {
+        submitStatusResolution(event, ticketId, 'status-select');
+      });
+      
+      // Bind comment submission
+      document.getElementById('comment-form').addEventListener('submit', function(event) {
+        submitComment(event, ticketId, 'comment-msg-input');
+      });
+    });
+  </script>
+</body>
+</html>
